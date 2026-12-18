@@ -4,7 +4,651 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NIT Jalandhar CGPA Calculator</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --bg-page: #f3f5fa;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8f9fd;
+            --bg-theory: #f8faff;
+            --bg-lab: #f6fbf9;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --accent-primary: #4338ca;
+            --accent-soft: #eef2ff;
+            --accent-ring: rgba(67, 56, 202, 0.18);
+
+            --lab-accent: #0f766e;
+            --lab-soft: #e6f7f4;
+
+            --success-text: #047857;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+
+            --error-text: #b91c1c;
+            --error-bg: #fef2f2;
+            --error-border: #fecaca;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+            --shadow-featured: 0 12px 28px rgba(67, 56, 202, 0.22);
+
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at top left, rgba(99, 102, 241, 0.12), transparent 38%),
+                radial-gradient(circle at top right, rgba(14, 165, 233, 0.1), transparent 34%),
+                var(--bg-page);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 20px 44px;
+        }
+
+        /* Header */
+        .app-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent-primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .app-header h1 {
+            font-size: clamp(1.65rem, 3vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            margin-top: 6px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (min-width: 980px) {
+            .main-layout {
+                grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+                gap: 24px;
+            }
+
+            .section-block {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .current-sem-section {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .dashboard-section {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+                position: sticky;
+                top: 24px;
+            }
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-heading-row,
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .section-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Dashboard */
+        .credits-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            font-size: 0.84rem;
+        }
+
+        .credits-pill-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .credits-pill strong {
+            color: var(--accent-primary);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.92rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .result-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .result-card-featured {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #312e81 0%, #4338ca 55%, #4f46e5 100%);
+            border-color: transparent;
+            color: #ffffff;
+            padding: 20px 18px;
+            box-shadow: var(--shadow-featured);
+        }
+
+        .result-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .result-card-featured .result-label {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .result-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.15;
+        }
+
+        .result-card-featured .result-value {
+            font-size: 2.55rem;
+            color: #ffffff;
+            margin: 2px 0;
+        }
+
+        .result-value.is-ready {
+            color: var(--success-text);
+        }
+
+        .result-card-featured .result-value.is-ready {
+            color: #ffffff;
+        }
+
+        .result-meta {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .result-card-featured .result-meta {
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 0.83rem;
+        }
+
+        .dashboard-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            appearance: none;
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid var(--accent-ring);
+            outline-offset: 1px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+        }
+
+        .btn-secondary:hover {
+            background: #eef2f7;
+            border-color: #94a3b8;
+        }
+
+        .btn-danger-outline {
+            background: #ffffff;
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+        }
+
+        .btn-danger-outline:hover {
+            background: var(--error-bg);
+            border-color: #fca5a5;
+        }
+
+        /* Previous Semesters */
+        .prev-sem-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .semester-card {
+            padding: 18px;
+        }
+
+        .semester-card.has-error {
+            border-color: #fca5a5;
+        }
+
+        .semester-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .semester-header-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fixed-credit-chip {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .status-tag.is-valid {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: var(--success-border);
+        }
+
+        .status-tag.is-invalid {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border-color: var(--error-border);
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .form-field input:hover {
+            border-color: #94a3b8;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        .form-field input.input-invalid {
+            border-color: #dc2626;
+            background: #fffafa;
+        }
+
+        .form-field input.input-invalid:focus {
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+        }
+
+        .validation-message {
+            margin-top: 10px;
+            min-height: 18px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--error-text);
+        }
+
+        .validation-message:empty {
+            display: none;
+        }
+
+        /* Semester 3 Progress & Subjects */
+        .progress-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            min-width: 175px;
+        }
+
+        .progress-text {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #4f46e5, #0ea5e9);
+            transition: width 0.2s ease;
+        }
+
+        .subjects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .subject-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 15px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-primary);
+            background: var(--bg-theory);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+
+        .subject-row.is-lab {
+            border-left-color: var(--lab-accent);
+            background: var(--bg-lab);
+        }
+
+        .subject-row:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .subject-row.is-selected {
+            border-color: #c7d2fe;
+        }
+
+        .subject-row.is-lab.is-selected {
+            border-color: #99f6e4;
+        }
+
+        .subject-info {
+            min-width: 0;
+        }
+
+        .subject-title {
+            display: block;
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .subject-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .type-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: var(--accent-soft);
+            color: var(--accent-primary);
+        }
+
+        .type-badge.is-lab {
+            background: var(--lab-soft);
+            color: var(--lab-accent);
+        }
+
+        .ltp-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .credit-badge {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 5px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .grade-select {
+            min-width: 118px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .grade-select:hover {
+            border-color: #94a3b8;
+        }
+
+        .grade-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        .grade-select.has-value {
+            border-color: #818cf8;
+            background: #fafbff;
+        }
+
+        /* Footer */
+        .app-footer {
+            margin-top: 26px;
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        /* Tablet and Mobile Responsiveness */
+        @media (max-width: 720px) {
+            .app-shell {
+                padding: 20px 14px 36px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .prev-sem-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .result-value {
+                font-size: 1.25rem;
+            }
+
+            .result-card-featured .result-value {
+                font-size: 2.15rem;
+            }
+
+            .progress-wrapper {
+                width: 100%;
+                align-items: flex-start;
+            }
+
+            .subject-row {
+                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-areas:
+                    "info credits"
+                    "select select";
+                gap: 10px;
+            }
+
+            .subject-info {
+                grid-area: info;
+            }
+
+            .credit-badge {
+                grid-area: credits;
+                align-self: start;
+            }
+
+            .grade-select {
+                grid-area: select;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 460px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="app-shell">
@@ -38,13 +682,13 @@
                     <article class="result-card" aria-live="polite">
                         <div class="result-label">Semester 1 SGPA</div>
                         <div class="result-value" id="sem1SgpaResult">--</div>
-                        <div class="result-meta" id="sem1Meta">Not entered</div>
+                        <div class="result-meta" id="sem1Meta">21 credits</div>
                     </article>
 
                     <article class="result-card" aria-live="polite">
                         <div class="result-label">Semester 2 SGPA</div>
                         <div class="result-value" id="sem2SgpaResult">--</div>
-                        <div class="result-meta" id="sem2Meta">Not entered</div>
+                        <div class="result-meta" id="sem2Meta">24 credits</div>
                     </article>
 
                     <article class="result-card" aria-live="polite">
@@ -65,7 +709,7 @@
                 <div class="section-heading-row">
                     <div>
                         <h2 id="prev-sem-heading">Previous Semester Results</h2>
-                        <p class="section-desc">Enter your official SGPA and total credits for Semesters 1 and 2</p>
+                        <p class="section-desc">Enter your official SGPA for Semester 1 (21 credits) and Semester 2 (24 credits)</p>
                     </div>
                 </div>
 
@@ -73,36 +717,24 @@
                     <article class="card semester-card" id="sem1Card">
                         <div class="semester-card-header">
                             <h3>Semester 1</h3>
-                            <span class="status-tag" id="sem1StatusTag">Pending</span>
+                            <div class="semester-header-badges">
+                                <span class="fixed-credit-chip">21 Credits</span>
+                                <span class="status-tag" id="sem1StatusTag">Pending</span>
+                            </div>
                         </div>
-                        <div class="input-grid">
-                            <div class="form-field">
-                                <label for="sem1Sgpa">SGPA (0 &ndash; 10)</label>
-                                <input
-                                    type="number"
-                                    id="sem1Sgpa"
-                                    name="sem1Sgpa"
-                                    min="0"
-                                    max="10"
-                                    step="any"
-                                    inputmode="decimal"
-                                    placeholder="e.g. 8.45"
-                                    autocomplete="off"
-                                >
-                            </div>
-                            <div class="form-field">
-                                <label for="sem1Credits">Total Credits</label>
-                                <input
-                                    type="number"
-                                    id="sem1Credits"
-                                    name="sem1Credits"
-                                    min="0.5"
-                                    step="any"
-                                    inputmode="decimal"
-                                    placeholder="e.g. 24"
-                                    autocomplete="off"
-                                >
-                            </div>
+                        <div class="form-field">
+                            <label for="sem1Sgpa">SGPA (0 &ndash; 10)</label>
+                            <input
+                                type="number"
+                                id="sem1Sgpa"
+                                name="sem1Sgpa"
+                                min="0"
+                                max="10"
+                                step="any"
+                                inputmode="decimal"
+                                placeholder="e.g. 8.45"
+                                autocomplete="off"
+                            >
                         </div>
                         <p class="validation-message" id="sem1Error" role="alert" aria-live="polite"></p>
                     </article>
@@ -110,36 +742,24 @@
                     <article class="card semester-card" id="sem2Card">
                         <div class="semester-card-header">
                             <h3>Semester 2</h3>
-                            <span class="status-tag" id="sem2StatusTag">Pending</span>
+                            <div class="semester-header-badges">
+                                <span class="fixed-credit-chip">24 Credits</span>
+                                <span class="status-tag" id="sem2StatusTag">Pending</span>
+                            </div>
                         </div>
-                        <div class="input-grid">
-                            <div class="form-field">
-                                <label for="sem2Sgpa">SGPA (0 &ndash; 10)</label>
-                                <input
-                                    type="number"
-                                    id="sem2Sgpa"
-                                    name="sem2Sgpa"
-                                    min="0"
-                                    max="10"
-                                    step="any"
-                                    inputmode="decimal"
-                                    placeholder="e.g. 8.70"
-                                    autocomplete="off"
-                                >
-                            </div>
-                            <div class="form-field">
-                                <label for="sem2Credits">Total Credits</label>
-                                <input
-                                    type="number"
-                                    id="sem2Credits"
-                                    name="sem2Credits"
-                                    min="0.5"
-                                    step="any"
-                                    inputmode="decimal"
-                                    placeholder="e.g. 24"
-                                    autocomplete="off"
-                                >
-                            </div>
+                        <div class="form-field">
+                            <label for="sem2Sgpa">SGPA (0 &ndash; 10)</label>
+                            <input
+                                type="number"
+                                id="sem2Sgpa"
+                                name="sem2Sgpa"
+                                min="0"
+                                max="10"
+                                step="any"
+                                inputmode="decimal"
+                                placeholder="e.g. 8.70"
+                                autocomplete="off"
+                            >
                         </div>
                         <p class="validation-message" id="sem2Error" role="alert" aria-live="polite"></p>
                     </article>
@@ -165,16 +785,466 @@
                 </div>
 
                 <div class="subjects-list" id="subjectsList">
-                    <!-- Rendered dynamically from script.js -->
+                    <!-- Rendered dynamically -->
                 </div>
             </section>
         </main>
 
         <footer class="app-footer">
-            <p>Grading Scale: S = 10 &middot; A = 9 &middot; B = 8 &middot; C = 7 &middot; D = 6 &middot; E = 5</p>
+            <p>Credits: Sem 1 (21) &middot; Sem 2 (24) &middot; Sem 3 (25) &middot; Total: 70 &nbsp;|&nbsp; Grades: S = 10 &middot; A = 9 &middot; B = 8 &middot; C = 7 &middot; D = 6 &middot; E = 5</p>
         </footer>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+        const STORAGE_KEY = "nitj_cgpa_calculator_v3";
+
+        const GRADE_MAP = Object.freeze({
+            S: 10,
+            A: 9,
+            B: 8,
+            C: 7,
+            D: 6,
+            E: 5
+        });
+
+        const GRADE_OPTIONS = Object.keys(GRADE_MAP);
+
+        const SEMESTER_3_SUBJECTS = Object.freeze([
+            { id: "sub1", name: "Data Structures and Algorithms", l: 3, t: 0, p: 0, credits: 3, type: "theory" },
+            { id: "sub2", name: "Object Oriented Programming", l: 3, t: 0, p: 0, credits: 3, type: "theory" },
+            { id: "sub3", name: "Computer Organization and Architecture", l: 3, t: 0, p: 0, credits: 3, type: "theory" },
+            { id: "sub4", name: "Data Visualization for Product Design", l: 3, t: 1, p: 0, credits: 4, type: "theory" },
+            { id: "sub5", name: "Probability and Statistics", l: 3, t: 1, p: 0, credits: 4, type: "theory" },
+            { id: "sub6", name: "Data Structures and Algorithm Laboratory", l: 0, t: 0, p: 3, credits: 2, type: "lab" },
+            { id: "sub7", name: "Object Oriented Programming Laboratory", l: 0, t: 0, p: 2, credits: 1, type: "lab" },
+            { id: "sub8", name: "Computer Organization and Architecture Laboratory", l: 0, t: 0, p: 2, credits: 1, type: "lab" },
+            { id: "sub9", name: "Data Visualization for Product Design Laboratory", l: 0, t: 0, p: 2, credits: 1, type: "lab" },
+            { id: "sub10", name: "Business Economics and Financial Accounting", l: 3, t: 0, p: 0, credits: 3, type: "theory" }
+        ]);
+
+        const TOTAL_SEMESTER_3_CREDITS = SEMESTER_3_SUBJECTS.reduce((sum, subject) => sum + subject.credits, 0);
+
+        const HISTORICAL_SEMESTER_CONFIG = Object.freeze([
+            {
+                key: "sem1",
+                label: "Semester 1",
+                credits: 21,
+                cardId: "sem1Card",
+                sgpaInputId: "sem1Sgpa",
+                errorId: "sem1Error",
+                statusTagId: "sem1StatusTag",
+                resultId: "sem1SgpaResult",
+                metaId: "sem1Meta"
+            },
+            {
+                key: "sem2",
+                label: "Semester 2",
+                credits: 24,
+                cardId: "sem2Card",
+                sgpaInputId: "sem2Sgpa",
+                errorId: "sem2Error",
+                statusTagId: "sem2StatusTag",
+                resultId: "sem2SgpaResult",
+                metaId: "sem2Meta"
+            }
+        ]);
+
+        function validateHistoricalSgpa(sgpaRaw, fixedCredits, label, sgpaBadInput = false) {
+            const trimmedSgpa = String(sgpaRaw ?? "").trim();
+
+            if (trimmedSgpa === "" && !sgpaBadInput) {
+                return {
+                    status: "empty",
+                    sgpa: null,
+                    credits: fixedCredits,
+                    error: "",
+                    sgpaInvalid: false
+                };
+            }
+
+            if (sgpaBadInput) {
+                return {
+                    status: "invalid",
+                    sgpa: null,
+                    credits: fixedCredits,
+                    error: `Enter a valid numeric SGPA for ${label}.`,
+                    sgpaInvalid: true
+                };
+            }
+
+            const numericSgpa = Number(trimmedSgpa);
+            if (!Number.isFinite(numericSgpa) || numericSgpa < 0 || numericSgpa > 10) {
+                return {
+                    status: "invalid",
+                    sgpa: null,
+                    credits: fixedCredits,
+                    error: "SGPA must be between 0 and 10.",
+                    sgpaInvalid: true
+                };
+            }
+
+            return {
+                status: "valid",
+                sgpa: numericSgpa,
+                credits: fixedCredits,
+                error: "",
+                sgpaInvalid: false
+            };
+        }
+
+        function calculateSemester3(gradesById) {
+            let completedCount = 0;
+            let totalPoints = 0;
+
+            for (const subject of SEMESTER_3_SUBJECTS) {
+                const grade = gradesById[subject.id];
+                if (grade && Object.prototype.hasOwnProperty.call(GRADE_MAP, grade)) {
+                    completedCount += 1;
+                    totalPoints += GRADE_MAP[grade] * subject.credits;
+                }
+            }
+
+            const totalSubjects = SEMESTER_3_SUBJECTS.length;
+            const isComplete = completedCount === totalSubjects;
+
+            return {
+                completedCount,
+                totalSubjects,
+                credits: TOTAL_SEMESTER_3_CREDITS,
+                sgpa: isComplete ? totalPoints / TOTAL_SEMESTER_3_CREDITS : null,
+                isComplete
+            };
+        }
+
+        function calculateOverallCgpa(sem1, sem2, sem3) {
+            if (
+                sem1.status !== "valid" ||
+                sem2.status !== "valid" ||
+                !sem3.isComplete ||
+                sem3.sgpa === null
+            ) {
+                return null;
+            }
+
+            const totalWeightedPoints =
+                sem1.sgpa * sem1.credits +
+                sem2.sgpa * sem2.credits +
+                sem3.sgpa * sem3.credits;
+            const totalCredits = sem1.credits + sem2.credits + sem3.credits;
+
+            return {
+                cgpa: totalWeightedPoints / totalCredits,
+                totalCredits
+            };
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    return null;
+                }
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === "object" ? parsed : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function saveState(state) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch {
+                // Ignore storage errors in restricted browsing modes.
+            }
+        }
+
+        function clearSavedState() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch {
+                // Ignore storage errors in restricted browsing modes.
+            }
+        }
+
+        function initApp() {
+            const subjectsListEl = document.getElementById("subjectsList");
+            const totalCreditsLabelEl = document.getElementById("sem3TotalCreditsLabel");
+            const progressTextEl = document.getElementById("sem3ProgressText");
+            const progressBarEl = document.getElementById("sem3ProgressBar");
+            const sem3SgpaResultEl = document.getElementById("sem3SgpaResult");
+            const sem3MetaEl = document.getElementById("sem3Meta");
+            const overallCgpaResultEl = document.getElementById("overallCgpaResult");
+            const overallCgpaMetaEl = document.getElementById("overallCgpaMeta");
+            const totalCreditsValueEl = document.getElementById("totalCreditsValue");
+            const resetSem3Btn = document.getElementById("resetSem3Btn");
+            const resetAllBtn = document.getElementById("resetAllBtn");
+
+            totalCreditsLabelEl.textContent = `${TOTAL_SEMESTER_3_CREDITS} Credits Total`;
+
+            const subjectSelects = new Map();
+            const subjectRows = new Map();
+
+            function renderSemester3Subjects() {
+                const fragment = document.createDocumentFragment();
+
+                for (const subject of SEMESTER_3_SUBJECTS) {
+                    const row = document.createElement("div");
+                    row.className = `subject-row ${subject.type === "lab" ? "is-lab" : "is-theory"}`;
+
+                    const info = document.createElement("div");
+                    info.className = "subject-info";
+
+                    const label = document.createElement("label");
+                    label.className = "subject-title";
+                    label.htmlFor = subject.id;
+                    label.textContent = subject.name;
+
+                    const tags = document.createElement("div");
+                    tags.className = "subject-tags";
+
+                    const typeBadge = document.createElement("span");
+                    typeBadge.className = `type-badge ${subject.type === "lab" ? "is-lab" : "is-theory"}`;
+                    typeBadge.textContent = subject.type === "lab" ? "Lab" : "Theory";
+
+                    const ltp = document.createElement("span");
+                    ltp.className = "ltp-text";
+                    ltp.textContent = `L-T-P: ${subject.l}-${subject.t}-${subject.p}`;
+
+                    tags.append(typeBadge, ltp);
+                    info.append(label, tags);
+
+                    const creditBadge = document.createElement("span");
+                    creditBadge.className = "credit-badge";
+                    creditBadge.textContent = `${subject.credits} ${subject.credits === 1 ? "Credit" : "Credits"}`;
+
+                    const select = document.createElement("select");
+                    select.id = subject.id;
+                    select.className = "grade-select";
+                    select.setAttribute("aria-label", `${subject.name} grade`);
+
+                    const placeholderOption = document.createElement("option");
+                    placeholderOption.value = "";
+                    placeholderOption.textContent = "Select Grade";
+                    select.appendChild(placeholderOption);
+
+                    for (const grade of GRADE_OPTIONS) {
+                        const option = document.createElement("option");
+                        option.value = grade;
+                        option.textContent = `${grade} (${GRADE_MAP[grade]})`;
+                        select.appendChild(option);
+                    }
+
+                    row.append(info, creditBadge, select);
+                    fragment.appendChild(row);
+
+                    subjectSelects.set(subject.id, select);
+                    subjectRows.set(subject.id, row);
+                }
+
+                subjectsListEl.replaceChildren(fragment);
+            }
+
+            function readCurrentGrades() {
+                const grades = {};
+                for (const subject of SEMESTER_3_SUBJECTS) {
+                    const select = subjectSelects.get(subject.id);
+                    grades[subject.id] = select ? select.value : "";
+                }
+                return grades;
+            }
+
+            function persistCurrentState() {
+                const state = { sem3Grades: readCurrentGrades() };
+                for (const config of HISTORICAL_SEMESTER_CONFIG) {
+                    state[config.key] = document.getElementById(config.sgpaInputId).value;
+                }
+                saveState(state);
+            }
+
+            function restoreState() {
+                const saved = loadSavedState();
+                if (!saved) {
+                    return;
+                }
+
+                for (const config of HISTORICAL_SEMESTER_CONFIG) {
+                    if (typeof saved[config.key] === "string") {
+                        document.getElementById(config.sgpaInputId).value = saved[config.key];
+                    }
+                }
+
+                if (saved.sem3Grades && typeof saved.sem3Grades === "object") {
+                    for (const subject of SEMESTER_3_SUBJECTS) {
+                        const savedGrade = saved.sem3Grades[subject.id];
+                        const select = subjectSelects.get(subject.id);
+                        if (select && typeof savedGrade === "string" && Object.prototype.hasOwnProperty.call(GRADE_MAP, savedGrade)) {
+                            select.value = savedGrade;
+                        }
+                    }
+                }
+            }
+
+            function updateHistoricalUI(config, result) {
+                const cardEl = document.getElementById(config.cardId);
+                const sgpaInput = document.getElementById(config.sgpaInputId);
+                const errorEl = document.getElementById(config.errorId);
+                const statusTagEl = document.getElementById(config.statusTagId);
+                const resultEl = document.getElementById(config.resultId);
+                const metaEl = document.getElementById(config.metaId);
+
+                sgpaInput.classList.toggle("input-invalid", result.sgpaInvalid);
+                cardEl.classList.toggle("has-error", result.status === "invalid");
+                errorEl.textContent = result.error;
+
+                statusTagEl.classList.remove("is-valid", "is-invalid");
+                if (result.status === "valid") {
+                    statusTagEl.textContent = "Valid";
+                    statusTagEl.classList.add("is-valid");
+                    resultEl.textContent = result.sgpa.toFixed(2);
+                    resultEl.classList.add("is-ready");
+                    metaEl.textContent = `${config.credits} credits`;
+                } else if (result.status === "invalid") {
+                    statusTagEl.textContent = "Invalid";
+                    statusTagEl.classList.add("is-invalid");
+                    resultEl.textContent = "--";
+                    resultEl.classList.remove("is-ready");
+                    metaEl.textContent = "Check SGPA";
+                } else {
+                    statusTagEl.textContent = "Pending";
+                    resultEl.textContent = "--";
+                    resultEl.classList.remove("is-ready");
+                    metaEl.textContent = `${config.credits} credits`;
+                }
+            }
+
+            function updateAll() {
+                const historicalResults = {};
+                for (const config of HISTORICAL_SEMESTER_CONFIG) {
+                    const sgpaInput = document.getElementById(config.sgpaInputId);
+                    const result = validateHistoricalSgpa(
+                        sgpaInput.value,
+                        config.credits,
+                        config.label,
+                        Boolean(sgpaInput.validity && sgpaInput.validity.badInput)
+                    );
+                    historicalResults[config.key] = result;
+                    updateHistoricalUI(config, result);
+                }
+
+                const grades = readCurrentGrades();
+                for (const subject of SEMESTER_3_SUBJECTS) {
+                    const select = subjectSelects.get(subject.id);
+                    const row = subjectRows.get(subject.id);
+                    const hasValue = Boolean(select && select.value);
+                    if (select) {
+                        select.classList.toggle("has-value", hasValue);
+                    }
+                    if (row) {
+                        row.classList.toggle("is-selected", hasValue);
+                    }
+                }
+
+                const sem3Result = calculateSemester3(grades);
+                const progressPercent = (sem3Result.completedCount / sem3Result.totalSubjects) * 100;
+                progressTextEl.textContent = `${sem3Result.completedCount}/${sem3Result.totalSubjects} subjects completed`;
+                progressBarEl.style.width = `${progressPercent}%`;
+
+                if (sem3Result.isComplete && sem3Result.sgpa !== null) {
+                    sem3SgpaResultEl.textContent = sem3Result.sgpa.toFixed(2);
+                    sem3SgpaResultEl.classList.add("is-ready");
+                    sem3MetaEl.textContent = `${sem3Result.credits} credits`;
+                } else {
+                    sem3SgpaResultEl.textContent = "--";
+                    sem3SgpaResultEl.classList.remove("is-ready");
+                    sem3MetaEl.textContent = `${sem3Result.completedCount}/${sem3Result.totalSubjects} subjects completed`;
+                }
+
+                const sem1 = historicalResults.sem1;
+                const sem2 = historicalResults.sem2;
+                const overall = calculateOverallCgpa(sem1, sem2, sem3Result);
+
+                let completedCredits = 0;
+                let hasAnyCompletedSemester = false;
+                if (sem1.status === "valid") {
+                    completedCredits += sem1.credits;
+                    hasAnyCompletedSemester = true;
+                }
+                if (sem2.status === "valid") {
+                    completedCredits += sem2.credits;
+                    hasAnyCompletedSemester = true;
+                }
+                if (sem3Result.isComplete) {
+                    completedCredits += sem3Result.credits;
+                    hasAnyCompletedSemester = true;
+                }
+
+                totalCreditsValueEl.textContent = hasAnyCompletedSemester ? String(completedCredits) : "--";
+
+                if (overall) {
+                    overallCgpaResultEl.textContent = overall.cgpa.toFixed(2);
+                    overallCgpaResultEl.classList.add("is-ready");
+                    overallCgpaMetaEl.textContent = `Weighted across ${overall.totalCredits} total credits`;
+                } else {
+                    overallCgpaResultEl.textContent = "--";
+                    overallCgpaResultEl.classList.remove("is-ready");
+
+                    const missingParts = [];
+                    if (sem1.status !== "valid") {
+                        missingParts.push("Semester 1");
+                    }
+                    if (sem2.status !== "valid") {
+                        missingParts.push("Semester 2");
+                    }
+                    if (!sem3Result.isComplete) {
+                        missingParts.push("Semester 3");
+                    }
+                    overallCgpaMetaEl.textContent = `Complete ${missingParts.join(", ")} to calculate`;
+                }
+            }
+
+            function resetSemester3Grades() {
+                for (const select of subjectSelects.values()) {
+                    select.value = "";
+                }
+                persistCurrentState();
+                updateAll();
+            }
+
+            function resetAllInputs() {
+                for (const config of HISTORICAL_SEMESTER_CONFIG) {
+                    document.getElementById(config.sgpaInputId).value = "";
+                }
+                for (const select of subjectSelects.values()) {
+                    select.value = "";
+                }
+                clearSavedState();
+                updateAll();
+            }
+
+            renderSemester3Subjects();
+            restoreState();
+            updateAll();
+
+            for (const config of HISTORICAL_SEMESTER_CONFIG) {
+                document.getElementById(config.sgpaInputId).addEventListener("input", () => {
+                    persistCurrentState();
+                    updateAll();
+                });
+            }
+
+            subjectsListEl.addEventListener("change", (event) => {
+                if (event.target && event.target.classList.contains("grade-select")) {
+                    persistCurrentState();
+                    updateAll();
+                }
+            });
+
+            resetSem3Btn.addEventListener("click", resetSemester3Grades);
+            resetAllBtn.addEventListener("click", resetAllInputs);
+        }
+
+        document.addEventListener("DOMContentLoaded", initApp);
+    </script>
 </body>
 </html>
