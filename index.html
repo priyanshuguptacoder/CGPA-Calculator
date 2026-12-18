@@ -3,163 +3,178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SGPA Calculator - NIT Jalandhar</title>
+    <title>NIT Jalandhar CGPA Calculator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="header-badge">CSE / DSE &middot; Semesters 1&ndash;3</div>
+            <h1>NIT Jalandhar CGPA Calculator</h1>
+            <p class="subtitle">Calculate your semester performance and overall CGPA.</p>
+        </header>
 
-<div class="container">
-    <h1>SGPA Calculator</h1>
-    <p class="subtitle">CSE / DSE - NIT Jalandhar</p>
+        <main class="main-layout">
+            <!-- Section C: Results Dashboard -->
+            <section class="card dashboard-section" aria-labelledby="dashboard-heading">
+                <div class="section-header">
+                    <div>
+                        <h2 id="dashboard-heading">Results Dashboard</h2>
+                        <p class="section-desc">Live summary of individual semesters and credit-weighted CGPA</p>
+                    </div>
+                    <div class="credits-pill" aria-live="polite">
+                        <span class="credits-pill-label">Total Completed Credits</span>
+                        <strong id="totalCreditsValue">--</strong>
+                    </div>
+                </div>
 
-    <div class="subject">
-        <label>Maths-I</label>
-        <span>4 Credits</span>
-        <select id="sub1">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
+                <div class="results-grid">
+                    <article class="result-card result-card-featured" aria-live="polite">
+                        <div class="result-label">Overall CGPA</div>
+                        <div class="result-value" id="overallCgpaResult">--</div>
+                        <div class="result-meta" id="overallCgpaMeta">Enter all 3 semesters to calculate</div>
+                    </article>
+
+                    <article class="result-card" aria-live="polite">
+                        <div class="result-label">Semester 1 SGPA</div>
+                        <div class="result-value" id="sem1SgpaResult">--</div>
+                        <div class="result-meta" id="sem1Meta">Not entered</div>
+                    </article>
+
+                    <article class="result-card" aria-live="polite">
+                        <div class="result-label">Semester 2 SGPA</div>
+                        <div class="result-value" id="sem2SgpaResult">--</div>
+                        <div class="result-meta" id="sem2Meta">Not entered</div>
+                    </article>
+
+                    <article class="result-card" aria-live="polite">
+                        <div class="result-label">Semester 3 SGPA</div>
+                        <div class="result-value" id="sem3SgpaResult">--</div>
+                        <div class="result-meta" id="sem3Meta">0/10 subjects completed</div>
+                    </article>
+                </div>
+
+                <div class="dashboard-actions">
+                    <button type="button" id="resetSem3Btn" class="btn btn-secondary">Reset Semester 3 Grades</button>
+                    <button type="button" id="resetAllBtn" class="btn btn-danger-outline">Reset All</button>
+                </div>
+            </section>
+
+            <!-- Section A: Previous Semester Results -->
+            <section class="section-block" aria-labelledby="prev-sem-heading">
+                <div class="section-heading-row">
+                    <div>
+                        <h2 id="prev-sem-heading">Previous Semester Results</h2>
+                        <p class="section-desc">Enter your official SGPA and total credits for Semesters 1 and 2</p>
+                    </div>
+                </div>
+
+                <div class="prev-sem-grid">
+                    <article class="card semester-card" id="sem1Card">
+                        <div class="semester-card-header">
+                            <h3>Semester 1</h3>
+                            <span class="status-tag" id="sem1StatusTag">Pending</span>
+                        </div>
+                        <div class="input-grid">
+                            <div class="form-field">
+                                <label for="sem1Sgpa">SGPA (0 &ndash; 10)</label>
+                                <input
+                                    type="number"
+                                    id="sem1Sgpa"
+                                    name="sem1Sgpa"
+                                    min="0"
+                                    max="10"
+                                    step="any"
+                                    inputmode="decimal"
+                                    placeholder="e.g. 8.45"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-field">
+                                <label for="sem1Credits">Total Credits</label>
+                                <input
+                                    type="number"
+                                    id="sem1Credits"
+                                    name="sem1Credits"
+                                    min="0.5"
+                                    step="any"
+                                    inputmode="decimal"
+                                    placeholder="e.g. 24"
+                                    autocomplete="off"
+                                >
+                            </div>
+                        </div>
+                        <p class="validation-message" id="sem1Error" role="alert" aria-live="polite"></p>
+                    </article>
+
+                    <article class="card semester-card" id="sem2Card">
+                        <div class="semester-card-header">
+                            <h3>Semester 2</h3>
+                            <span class="status-tag" id="sem2StatusTag">Pending</span>
+                        </div>
+                        <div class="input-grid">
+                            <div class="form-field">
+                                <label for="sem2Sgpa">SGPA (0 &ndash; 10)</label>
+                                <input
+                                    type="number"
+                                    id="sem2Sgpa"
+                                    name="sem2Sgpa"
+                                    min="0"
+                                    max="10"
+                                    step="any"
+                                    inputmode="decimal"
+                                    placeholder="e.g. 8.70"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-field">
+                                <label for="sem2Credits">Total Credits</label>
+                                <input
+                                    type="number"
+                                    id="sem2Credits"
+                                    name="sem2Credits"
+                                    min="0.5"
+                                    step="any"
+                                    inputmode="decimal"
+                                    placeholder="e.g. 24"
+                                    autocomplete="off"
+                                >
+                            </div>
+                        </div>
+                        <p class="validation-message" id="sem2Error" role="alert" aria-live="polite"></p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Section B: Current Semester Results -->
+            <section class="card current-sem-section" aria-labelledby="sem3-heading">
+                <div class="section-header">
+                    <div>
+                        <h2 id="sem3-heading">Semester 3 Subjects</h2>
+                        <p class="section-desc">
+                            Select grades for all 10 subjects &middot;
+                            <strong id="sem3TotalCreditsLabel">25 Credits Total</strong>
+                        </p>
+                    </div>
+                    <div class="progress-wrapper">
+                        <span class="progress-text" id="sem3ProgressText">0/10 subjects completed</span>
+                        <div class="progress-track" aria-hidden="true">
+                            <div class="progress-fill" id="sem3ProgressBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subjects-list" id="subjectsList">
+                    <!-- Rendered dynamically from script.js -->
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Grading Scale: S = 10 &middot; A = 9 &middot; B = 8 &middot; C = 7 &middot; D = 6 &middot; E = 5</p>
+        </footer>
     </div>
 
-    <div class="subject">
-        <label>DTI</label>
-        <span>4 Credits</span>
-        <select id="sub2">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>CP</label>
-        <span>3 Credits</span>
-        <select id="sub3">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>ES</label>
-        <span>3 Credits</span>
-        <select id="sub4">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>EC</label>
-        <span>2 Credits</span>
-        <select id="sub5">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>DS</label>
-        <span>4 Credits</span>
-        <select id="sub6">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>CP Lab</label>
-        <span>1 Credit</span>
-        <select id="sub7">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>ES Lab</label>
-        <span>1 Credit</span>
-        <select id="sub8">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>NSS</label>
-        <span>1 Credit</span>
-        <select id="sub9">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <div class="subject">
-        <label>EC Lab</label>
-        <span>1 Credit</span>
-        <select id="sub10">
-            <option value="" selected disabled>Grade</option>
-            <option>S</option>
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-            <option>D</option>
-            <option>E</option>
-        </select>
-    </div>
-
-    <button id="calculateBtn">Calculate SGPA</button>
-
-    <div class="result">
-        SGPA
-        <div id="sgpaResult">--</div>
-    </div>
-</div>
-
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
